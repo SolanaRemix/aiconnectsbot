@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #080b16;
+  --color-surface: #101629;
+  --color-primary: #00cfff;
+  --color-accent: #8b5cff;
+  --color-accent-2: #c084fc;
+  --color-success: #20d997;
+  --color-warning: #ff9b54;
+  --color-danger: #ff5268;
+  --color-fg: #f5f7ff;
+  --color-muted: #a8b1c7;
+  --color-line: #243049;
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Syne", "Outfit", ui-sans-serif, sans-serif;
+  --radius-card: 1.25rem;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(900px 420px at 100% -10%, color-mix(in srgb, var(--color-accent) 28%, transparent), transparent 60%),
+      radial-gradient(700px 380px at -10% 0%, color-mix(in srgb, var(--color-primary) 18%, transparent), transparent 55%),
+      var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  p { text-wrap: pretty; }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-primary) 35%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@utility glass {
+  background: color-mix(in srgb, var(--color-surface) 78%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 28%, var(--color-line));
+  box-shadow: 0 20px 60px color-mix(in srgb, black 35%, transparent);
+  backdrop-filter: blur(16px);
+}
+
+@utility text-gradient {
+  background: linear-gradient(100deg, var(--color-primary), var(--color-accent-2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

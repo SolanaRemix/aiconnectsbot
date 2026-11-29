@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "GODS CONNECT AI — Real people. Real connections.",
+      "hasCanvas": false,
+      "bodyTextLen": 1168,
+      "bodyTextHash": "4cd74c22dafcbb50dd7618de0c82efa5280d4eaedc6c02dbe7f5e5b12b2211ec",
+      "bodyTextPrefix": "GODS CONNECT How it works Safety Membership FAQ International · ",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "GODS CONNECT AI — Real people. Real connections.",
+      "hasCanvas": false,
+      "bodyTextLen": 1168,
+      "bodyTextHash": "4cd74c22dafcbb50dd7618de0c82efa5280d4eaedc6c02dbe7f5e5b12b2211ec",
+      "bodyTextPrefix": "GODS CONNECT How it works Safety Membership FAQ International · ",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-preview.json"
+}
