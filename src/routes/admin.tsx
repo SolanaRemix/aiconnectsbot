@@ -16,6 +16,7 @@ function Admin() {
   const [module, setModule] = useState<(typeof MODULES)[number] | "overview">("overview");
   const [payload, setPayload] = useState<Record<string, unknown[]> | null>(null);
   const [query, setQuery] = useState("");
+  const [secret, setSecret] = useState("");
 
   async function refresh() {
     const result = await loadAdmin();
@@ -37,20 +38,32 @@ function Admin() {
         <div className="flex items-center justify-between">
           <h1 className="text-3xl">Admin</h1>
           <Link to="/app" className="text-sm text-primary">Back to app</Link>
+          <Link to="/admin/growth" className="text-sm text-primary">Growth</Link>
         </div>
         {home && !home.ok ? <p className="text-danger">{home.error}</p> : null}
         {data?.canClaim ? (
-          <button className={btnClass()} type="button" onClick={async () => {
-            const result = await claimAdmin();
+          <form className="glass space-y-3 rounded-card p-4" onSubmit={async (event) => {
+            event.preventDefault();
+            const result = await claimAdmin({ data: { secret } });
+            setSecret("");
             if (!result.ok) toast.error(result.error);
-            else refresh();
-          }}>Claim owner access</button>
+            else {
+              toast.success("Owner access provisioned. Bootstrap will refuse the next claim.");
+              refresh();
+            }
+          }}>
+            <h2 className="text-lg">Provision the owner</h2>
+            <p className="text-sm text-muted">The first visitor is not an owner. Enter the one-time OPERATOR_BOOTSTRAP_SECRET from the host secret store. It is not saved in the app and it is not written to the audit log.</p>
+            {data.bootstrapConfigured ? null : <p className="text-sm text-warning">Bootstrap is not configured. Set OPERATOR_BOOTSTRAP_SECRET on the host before this form can succeed.</p>}
+            <input className="min-h-11 w-full rounded-full border border-line bg-bg px-4" type="password" autoComplete="off" value={secret} onChange={(event) => setSecret(event.target.value)} placeholder="Bootstrap secret" />
+            <button className={btnClass()} type="submit">Provision owner</button>
+          </form>
         ) : null}
         {data?.role ? <p className="text-sm text-muted">Signed in as {data.role}. Moderators cannot change prices. Support cannot read private messages. Analysts see totals only.</p> : null}
         {data?.telegram ? (
           <article className="glass space-y-2 rounded-card p-4 text-sm">
             <h2 className="text-lg">Existing bot @{data.expectedBot}</h2>
-            <p className="text-muted">{data.telegram.ready ? "Token, webhook secret, and public HTTPS URL are present. Use Register to confirm Telegram accepted them." : "Not connected. Nothing is simulated."}</p>
+            <p className="text-muted">{data.telegram.ready ? "Token, webhook secret, and public HTTPS URL are present. Register confirms Telegram accepted them. A key alone is not a connection." : "Not connected. Nothing is simulated."}</p>
             <ul className="list-disc space-y-1 pl-5 text-muted">
               {data.telegram.blocked.map((line) => <li key={line}>{line}</li>)}
             </ul>
@@ -66,6 +79,20 @@ function Admin() {
                 refresh();
               }}>Register @{data.expectedBot}</button>
             ) : null}
+          </article>
+        ) : null}
+        {data?.integrations ? (
+          <article className="glass space-y-2 rounded-card p-4 text-sm">
+            <h2 className="text-lg">Integrations</h2>
+            <p className="text-muted">A stored key is never shown as connected. Status changes only after a confirmed provider result.</p>
+            <ul className="space-y-2">
+              {data.integrations.map((row) => (
+                <li key={row.id} className="rounded-2xl border border-line px-3 py-2">
+                  <p className="flex items-center justify-between gap-3"><span>{row.label}</span><span className={stateClass(row.state)}>{row.state}</span></p>
+                  <p className="text-muted">{row.detail}</p>
+                </li>
+              ))}
+            </ul>
           </article>
         ) : null}
         <div className="flex flex-wrap gap-2">
@@ -99,6 +126,13 @@ function Admin() {
       </div>
     </main>
   );
+}
+
+function stateClass(state: string) {
+  if (state === "VERIFIED" || state === "CONNECTED" || state === "TESTED") return "text-success";
+  if (state === "CONFIGURED") return "text-primary";
+  if (state === "BLOCKED") return "text-danger";
+  return "text-muted";
 }
 
 function PublicUrlForm({ onSaved }: { onSaved: () => void }) {

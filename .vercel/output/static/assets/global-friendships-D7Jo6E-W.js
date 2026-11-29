@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-BtH0gOTJ.js";import{t}from"./guide-B_HCobim.js";var n=e(),r=()=>(0,n.jsx)(t,{path:`/global-friendships`});export{r as component};

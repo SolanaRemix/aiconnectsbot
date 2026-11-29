@@ -31,7 +31,7 @@ export function legalDocument(id: LegalId, business: { legalName: string; suppor
     cookies: {
       title: "Cookie Policy",
       sections: [
-        { heading: "What we use", paragraphs: ["Essential sign-in cookies keep you logged in. The live preview may also use a session token stored in session storage. We do not run advertising cookies or sell browsing profiles."] },
+        { heading: "What we use", paragraphs: ["Essential sign-in cookies keep you logged in. The live preview may also use a session token stored in session storage. Public pages also add one to a daily page-load counter. That counter stores the path and the day, not your name. We do not run advertising cookies or sell browsing profiles."] },
         { heading: "How to control them", paragraphs: ["Blocking essential cookies will sign you out. Referral codes may be stored in session storage on this device until you publish a profile."] },
       ],
     },

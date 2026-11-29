@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { StaticPage } from "@/components/connect/static-page";
+import { pageHead } from "@/lib/connect/seo";
 
 export const Route = createFileRoute("/safety")({
+  head: () => pageHead("/safety"),
   component: () => (
     <StaticPage title="Meeting safely" lede="A profile is not a background check.">
       <p>Meet in a public place the first time. Tell a friend where you are going and when you expect to leave. Use your own transport. Do not send money, gift cards, or crypto.</p>

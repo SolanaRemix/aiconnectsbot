@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="600" viewBox="0 0 1600 600">
+  <rect width="1600" height="600" fill="#080b16"/>
+  <rect x="0" y="0" width="16" height="600" fill="#00cfff"/>
+  <circle cx="1380" cy="120" r="180" fill="#8b5cff" opacity="0.4"/>
+  <text x="80" y="280" fill="#f5f7ff" font-family="Arial, sans-serif" font-size="72" font-weight="700">GODS CONNECT AI</text>
+  <text x="80" y="360" fill="#00cfff" font-family="Arial, sans-serif" font-size="32">MEET BEYOND BOUNDARIES</text>
+  <text x="80" y="440" fill="#a8b1c7" font-family="Arial, sans-serif" font-size="24">Dating, friendship, and language exchange for adults.</text>
+</svg>

@@ -1,6 +1,8 @@
 # Production acceptance
 
-Decision: **not production-ready.**
+Decision: **not production-ready.** `productionReady = false`.
+
+V1.1 evidence, blockers, and the owner checklist are in [docs/V1_1_PRODUCTION_ACCEPTANCE.md](V1_1_PRODUCTION_ACCEPTANCE.md). This older note is kept so earlier links still resolve. Do not treat it as the current gate record.
 
 The app runs, the schema exists, and the money and match rules are written so they fail closed. Several gates are unimplemented as live checks, and external systems are not connected from this workspace.
 

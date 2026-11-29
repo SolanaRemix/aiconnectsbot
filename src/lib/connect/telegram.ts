@@ -67,3 +67,16 @@ export function verifyTelegramInitData(
     },
   };
 }
+
+/** Missing token or secret fails closed. A wrong header is rejected. The secret is never echoed. */
+export function decideWebhookGate(input: {
+  tokenSet: boolean;
+  secret: string;
+  header: string;
+}): { status: 200 } | { status: 401 } | { status: 503; error: string } {
+  if (!input.tokenSet || !input.secret.trim()) {
+    return { status: 503, error: "Telegram webhook is not configured." };
+  }
+  if (!safeEqual(input.header, input.secret.trim())) return { status: 401 };
+  return { status: 200 };
+}

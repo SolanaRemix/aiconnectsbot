@@ -15,6 +15,7 @@ function AppHome() {
         <p className="mt-2 text-muted">{snapshot.likesRemaining} likes left today, plus {snapshot.bonusLikes} extra. AI assists left this month: {snapshot.aiRemaining === null ? "unavailable" : snapshot.aiRemaining}.</p>
       </div>
       {profile?.moderationStatus === "review" ? <p className="rounded-card border border-warning/40 p-4 text-sm text-warning">Your profile is in review, so it is hidden from discovery.</p> : null}
+      {snapshot.emailVerified ? null : <p className="rounded-card border border-warning/40 p-4 text-sm text-warning">Your email is not verified. There is no verified-email badge, and a mailer is not connected.</p>}
       <Panel title="Today">
         <div className="flex flex-wrap gap-2">
           <Link to="/app/discover" className={btnClass()}>Discover</Link>

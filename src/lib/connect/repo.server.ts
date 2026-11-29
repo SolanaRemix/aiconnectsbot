@@ -28,7 +28,10 @@ import {
   type PublicSite,
   type SelfProfile,
 } from "./domain.ts";
-import { EXPECTED_BOT_USERNAME } from "./telegram-bot.ts";
+import { EXPECTED_BOT_USERNAME, EXPECTED_PUBLIC_URL } from "./telegram-bot.ts";
+import { decideOwnerBootstrap } from "./bootstrap.ts";
+import { classifyCharge, messageRateDecision, publicationEmailGate, reportRateDecision } from "./decisions.ts";
+import { referralCredit } from "./growth.ts";
 
 export function nid(prefix: string): string {
   return `${prefix}_${randomUUID()}`;
@@ -144,6 +147,14 @@ export async function getPublicSite(): Promise<PublicSite> {
     `;
     site.bot_username = EXPECTED_BOT_USERNAME;
   }
+  if (!site.public_app_url) {
+    await sql`
+      insert into site_settings (key, value) values ('public_app_url', ${EXPECTED_PUBLIC_URL})
+      on conflict (key) do update set value = excluded.value, updated_at = now()
+      where site_settings.value = ''
+    `;
+    site.public_app_url = EXPECTED_PUBLIC_URL;
+  }
   const plans = await sql<Record<string, unknown>>`select * from plans where active = true order by price_cents asc`;
   return {
     legalName: site.legal_entity_name ?? "",
@@ -155,6 +166,14 @@ export async function getPublicSite(): Promise<PublicSite> {
     integrations: integrationFlags(),
     legalReviewRequired: true,
   };
+}
+
+export async function telegramWebhookVerified(): Promise<boolean> {
+  const sql = await getSql();
+  const site = await settings(sql);
+  const url = (site.public_app_url ?? "").trim().replace(/\/$/, "");
+  const expected = /^https:\/\//i.test(url) ? `${url}/api/v1/telegram/webhook` : "";
+  return site.telegram_sync_state === "ok" && expected.length > 0 && site.telegram_webhook_url === expected;
 }
 
 async function expireStale(sql: Sql, userId?: string) {
@@ -282,6 +301,7 @@ export async function getSnapshot(userId: string): Promise<AppSnapshot> {
   `;
   const role = await sql<{ role: string }>`select role from admin_roles where user_id = ${userId}`;
   const owners = await sql<{ n: number }>`select count(*)::int as n from admin_roles where role = 'owner'`;
+  const account = await sql<{ verified: boolean }>`select "emailVerified" as verified from "user" where id = ${userId}`;
   const telegram = await sql<{ label: string | null }>`
     select label from user_identities where user_id = ${userId} and provider = 'telegram' limit 1
   `;
@@ -307,6 +327,8 @@ export async function getSnapshot(userId: string): Promise<AppSnapshot> {
     integrations: integrationFlags(),
     boostUntil: boost[0]?.ends_at ?? null,
     canClaimOwner: !role[0] && asInt(owners[0]?.n) === 0,
+    emailVerified: Boolean(account[0]?.verified),
+    emailVerificationRequired: process.env.REQUIRE_VERIFIED_EMAIL?.trim() === "true",
   };
 }
 
@@ -442,9 +464,16 @@ export async function publishProfile(userId: string, referralCode?: string): Pro
   if (profile.languages.length < 1) throw new Error("Choose at least one language.");
   if (profile.intentions.length < 1) throw new Error("Choose what you are here for.");
   if (!profile.policiesAccepted) throw new Error("Accept the policies to publish.");
+  const sql = await getSql();
+  const account = await sql<{ verified: boolean }>`select "emailVerified" as verified from "user" where id = ${userId}`;
+  const emailGate = publicationEmailGate({
+    requireVerified: process.env.REQUIRE_VERIFIED_EMAIL?.trim() === "true",
+    emailProvider: Boolean(process.env.RESEND_API_KEY?.trim() || process.env.SMTP_HOST?.trim() || process.env.EMAIL_PROVIDER?.trim()),
+    emailVerified: Boolean(account[0]?.verified),
+  });
+  if (!emailGate.ok) throw new Error(emailGate.error);
   const reasons = reviewReasons(`${profile.displayName}\n${profile.bio}`);
   const moderation = reasons.length ? "review" : "approved";
-  const sql = await getSql();
   await sql`
     update user_profiles set
       status = 'active',
@@ -465,14 +494,24 @@ async function attributeReferral(userId: string, code: string) {
   if (!/^[A-Z0-9]{8}$/.test(normalized)) return;
   const sql = await getSql();
   const owner = await sql<{ user_id: string }>`select user_id from referral_codes where code = ${normalized}`;
-  if (!owner[0] || owner[0].user_id === userId) return;
+  if (!owner[0]) return;
+  const profile = await sql<{ moderation_status: string; is_practice: boolean }>`
+    select moderation_status, is_practice from user_profiles where user_id = ${userId}
+  `;
+  const decision = referralCredit({
+    ownerId: owner[0].user_id,
+    referredId: userId,
+    approved: profile[0]?.moderation_status === "approved" && !profile[0]?.is_practice,
+    alreadyCredited: false,
+  });
+  if (decision === "ignore") return;
   const inserted = await sql<{ id: string }>`
     insert into referral_events (id, code, referred_user_id, event)
     values (${nid("ref")}, ${normalized}, ${userId}, 'profile_published')
     on conflict do nothing
     returning id
   `;
-  if (!inserted[0]) return;
+  if (!inserted[0] || decision !== "reward") return;
   const reward = await sql<{ value: unknown }>`select value from feature_flags where key = 'referral_reward_likes'`;
   const likes = asInt(reward[0]?.value);
   if (likes > 0) {
@@ -961,7 +1000,7 @@ export async function sendMessage(userId: string, conversationId: string, body: 
   const recent = await sql<{ n: number }>`
     select count(*)::int as n from messages where sender_id = ${userId} and created_at > now() - interval '1 minute'
   `;
-  if (asInt(recent[0]?.n) >= 20) throw new Error("Slow down a little, then send again.");
+  if (messageRateDecision(asInt(recent[0]?.n)) === "limit") throw new Error("Slow down a little, then send again.");
   await sql`
     insert into messages (id, conversation_id, sender_id, body) values (${nid("msg")}, ${conversationId}, ${userId}, ${text})
   `;
@@ -1024,6 +1063,12 @@ export async function reportUser(userId: string, targetId: string, reason: strin
   const note = details.trim().slice(0, 1000);
   await ensureFoundation();
   const sql = await getSql();
+  const recentReports = await sql<{ n: number }>`
+    select count(*)::int as n from reports where reporter_id = ${userId} and created_at > now() - interval '1 hour'
+  `;
+  if (reportRateDecision(asInt(recentReports[0]?.n)) === "limit") {
+    throw new Error("You have sent several reports. Wait before sending another.");
+  }
   const reportId = nid("rpt");
   await sql`
     insert into reports (id, reporter_id, target_user_id, reason, details)
@@ -1237,7 +1282,14 @@ export async function applyPayment(input: {
     on conflict do nothing
     returning id
   `;
-  if (!inserted[0]) return "duplicate";
+  if (!inserted[0]) return classifyCharge({
+    hasInvoice: true,
+    invoiceAmount: asInt(invoice.amount),
+    invoiceCurrency: invoice.currency,
+    amount: input.amount,
+    currency: input.currency,
+    inserted: false,
+  });
   await grantProduct(sql, invoice.user_id, invoice.product_id, inserted[0].id, "telegram_stars");
   await sql`update invoices set status = 'paid' where payload = ${input.payload}`;
   await sql`
@@ -1245,7 +1297,14 @@ export async function applyPayment(input: {
     values (${nid("ntf")}, ${invoice.user_id}, 'payment', 'Payment received', ${`${labelFor([], invoice.product_id)} is active.`}, '/app/premium')
   `;
   await audit(invoice.user_id, "payment_granted", inserted[0].id, { product: invoice.product_id });
-  return "granted";
+  return classifyCharge({
+    hasInvoice: true,
+    invoiceAmount: asInt(invoice.amount),
+    invoiceCurrency: invoice.currency,
+    amount: input.amount,
+    currency: "XTR",
+    inserted: true,
+  });
 }
 
 async function grantProduct(sql: Sql, userId: string, productId: string, paymentId: string, source: string) {
@@ -1342,13 +1401,14 @@ async function assertCan(userId: string, action: Action): Promise<string> {
   return role as string;
 }
 
-export async function claimOwner(userId: string): Promise<void> {
+export async function claimOwner(userId: string, secret: string): Promise<void> {
   await ensureFoundation();
   const sql = await getSql();
   const owners = await sql<{ n: number }>`select count(*)::int as n from admin_roles where role = 'owner'`;
-  if (asInt(owners[0]?.n) > 0) throw new Error("An owner already exists.");
+  const decision = decideOwnerBootstrap(asInt(owners[0]?.n), secret, process.env.OPERATOR_BOOTSTRAP_SECRET ?? "");
+  if (!decision.ok) throw new Error(decision.error);
   await sql`insert into admin_roles (user_id, role) values (${userId}, 'owner')`;
-  await audit(userId, "owner_claimed", userId, {});
+  await audit(userId, "owner_claimed", userId, { method: "bootstrap" });
 }
 
 export async function adminOverview(userId: string) {

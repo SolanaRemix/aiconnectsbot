@@ -1,1 +1,0 @@
-import{t as e}from"./jsx-runtime-BtH0gOTJ.js";import{t}from"./membership-offer-B46D-FrN.js";var n=e(),r=()=>(0,n.jsx)(t,{productId:`vip`});export{r as component};

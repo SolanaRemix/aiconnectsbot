@@ -1,0 +1,1 @@
+import{n as e}from"./chrome-B_eihgdn.js";var t=e;export{t as component};

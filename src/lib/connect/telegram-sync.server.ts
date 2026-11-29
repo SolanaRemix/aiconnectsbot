@@ -9,6 +9,8 @@ export type TelegramSyncReport = {
   username: string | null;
   commandsSet: boolean;
   descriptionSet: boolean;
+  nameSet: boolean;
+  photoSet: boolean;
   menuSet: boolean;
   webhookRegistered: boolean;
   webhookUrl: string;
@@ -38,6 +40,8 @@ export async function syncExistingBot(actorId: string): Promise<TelegramSyncRepo
     username: null,
     commandsSet: false,
     descriptionSet: false,
+    nameSet: false,
+    photoSet: false,
     menuSet: false,
     webhookRegistered: false,
     webhookUrl: readiness.webhookUrl,
@@ -66,24 +70,57 @@ export async function syncExistingBot(actorId: string): Promise<TelegramSyncRepo
     return report;
   }
 
+  const copy = botProfileCopy();
+  const named = await telegramApi("setMyName", { name: copy.name });
+  const currentName = await telegramApi("getMyName");
+  const appliedName = currentName.ok ? String((currentName.result as { name?: string } | null)?.name ?? "") : "";
+  report.nameSet = named.ok && appliedName === copy.name;
+  if (!report.nameSet) report.blocked.push(named.ok ? "Telegram did not confirm the display name." : named.description);
+
   const commands = await telegramApi("setMyCommands", { commands: BOT_COMMANDS.map((item) => ({ ...item })) });
   report.commandsSet = commands.ok;
   if (!commands.ok) report.blocked.push(commands.description);
 
-  const copy = botProfileCopy();
   const described = await telegramApi("setMyDescription", { description: copy.description });
   const short = await telegramApi("setMyShortDescription", { short_description: copy.shortDescription });
   report.descriptionSet = described.ok && short.ok;
   if (!described.ok) report.blocked.push(described.description);
   if (!short.ok) report.blocked.push(short.description);
+  const confirmedShort = await telegramApi("getMyShortDescription");
+  const appliedShort = confirmedShort.ok ? String((confirmedShort.result as { short_description?: string } | null)?.short_description ?? "") : "";
+  if (confirmedShort.ok && appliedShort !== copy.shortDescription) {
+    report.descriptionSet = false;
+    report.blocked.push("Telegram did not keep the short description that was sent.");
+  }
 
   if (readiness.miniAppUrl) {
     const menu = await telegramApi("setChatMenuButton", {
-      menu_button: { type: "web_app", text: "Open", web_app: { url: readiness.miniAppUrl } },
+      menu_button: { type: "web_app", text: copy.menuLabel, web_app: { url: readiness.miniAppUrl } },
     });
     report.menuSet = menu.ok;
     if (!menu.ok) report.blocked.push(menu.description);
   }
+
+  const { readFile } = await import("node:fs/promises");
+  const { join } = await import("node:path");
+  let artworkFound = false;
+  for (const fileName of ["bot-avatar.jpg", "bot-avatar.png"]) {
+    try {
+      const bytes = await readFile(join(process.cwd(), "public", "brand", fileName));
+      artworkFound = true;
+      const form = new FormData();
+      form.append("photo", JSON.stringify({ type: "static", photo: "attach://avatar" }));
+      form.append("avatar", new Blob([bytes], { type: fileName.endsWith(".png") ? "image/png" : "image/jpeg" }), fileName);
+      const { telegramApiForm } = await import("./telegram-api.server.ts");
+      const photo = await telegramApiForm("setMyProfilePhoto", form);
+      report.photoSet = photo.ok;
+      if (!photo.ok) report.blocked.push(photo.description);
+      break;
+    } catch {
+      // Try the next artwork file.
+    }
+  }
+  if (!artworkFound) report.blocked.push("Profile artwork is not on the server yet, so the bot photo was not changed.");
 
   if (readiness.ready) {
     const secret = process.env.TELEGRAM_WEBHOOK_SECRET?.trim() ?? "";

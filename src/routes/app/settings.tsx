@@ -28,8 +28,9 @@ function Settings() {
     <div className="space-y-4">
       <h1 className="text-4xl">Settings</h1>
       <AccountChip />
-      <p className="text-sm text-muted">Existing bot: @{EXPECTED_BOT_USERNAME}. Bot API: {snapshot?.integrations.telegram ? "secrets present" : "not configured — no webhook or Stars charge will be sent"}. AI: {snapshot?.integrations.ai ? "configured" : "not configured"}.</p>
-      <p className="text-sm text-muted">Telegram link: {snapshot?.telegram.linked ? snapshot.telegram.label || "linked" : "not linked"}.</p>
+      <p className="text-sm text-muted">Existing bot: @{EXPECTED_BOT_USERNAME}. Bot API: {snapshot?.integrations.telegram ? "secrets present, not verified until Register succeeds" : "not configured — no webhook or Stars charge will be sent"}. AI: {snapshot?.integrations.ai ? "key present, not a verified reply" : "unavailable"}.</p>
+      <p className="text-sm text-muted">Email: {snapshot?.emailVerified ? "the sign-in provider marked this address verified" : "not verified"}. {snapshot?.emailVerificationRequired ? "Publication requires a verified email." : "Publication is not gated on email verification until the operator turns that on and connects a mailer. No verified badge is shown."}</p>
+      <p className="text-sm text-muted">Telegram link: {snapshot?.telegram.linked ? snapshot.telegram.label || "linked" : "not linked"}. Linking does not create a website session. Sign in with Google, X, or email, then link Telegram.</p>
       {profile ? (
         <div className="glass space-y-3 rounded-card p-4 text-sm">
           <Toggle label="Pause discovery" checked={profile.discoveryPaused} onChange={(discoveryPaused) => save({ discoveryPaused })} />
@@ -44,7 +45,7 @@ function Settings() {
         if (!result.ok) toast.error(result.error);
         else setCode(result.data);
       }}>Create a Telegram link code</button>
-      {code ? <p className="text-sm">Send <strong>/link {code}</strong> to @{EXPECTED_BOT_USERNAME} within 15 minutes. The code proves you control that Telegram account. The Mini App does not sign you in by itself.</p> : null}
+      {code ? <p className="text-sm">Send <strong>/link {code}</strong> to @{EXPECTED_BOT_USERNAME} within 15 minutes. The code binds that Telegram account to this signed-in user. Opening the Mini App does not sign you in by itself, because Telegram cannot mint a website session.</p> : null}
       <form className="space-y-2" onSubmit={async (event) => {
         event.preventDefault();
         const result = await appealDecision({ data: { note: appeal } });

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { StaticPage } from "@/components/connect/static-page";
+import { pageHead } from "@/lib/connect/seo";
 
 const ITEMS = [
   ["Is the match score real?", "There is no public compatibility percentage. Order uses shared interests, languages, intentions, and general location."],
@@ -10,6 +11,7 @@ const ITEMS = [
 ];
 
 export const Route = createFileRoute("/faq")({
+  head: () => pageHead("/faq"),
   component: () => (
     <StaticPage title="FAQ" lede="Straight answers.">
       {ITEMS.map(([question, answer]) => (

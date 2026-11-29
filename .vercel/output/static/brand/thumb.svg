@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect width="1280" height="720" fill="#101629"/>
+  <circle cx="1100" cy="140" r="160" fill="#00cfff" opacity="0.25"/>
+  <circle cx="160" cy="600" r="140" fill="#ff5268" opacity="0.18"/>
+  <text x="72" y="330" fill="#f5f7ff" font-family="Arial, sans-serif" font-size="68" font-weight="700">GODS CONNECT AI</text>
+  <text x="72" y="410" fill="#8b5cff" font-family="Arial, sans-serif" font-size="32">A match only when both people say yes</text>
+</svg>

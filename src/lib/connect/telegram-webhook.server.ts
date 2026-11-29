@@ -1,15 +1,20 @@
 import { getSql } from "../db.ts";
-import { safeEqual } from "./telegram";
+import { decideWebhookGate } from "./telegram.ts";
 import { handleTelegramUpdate } from "./telegram-update.server.ts";
-import { nid } from "./repo.server";
+import { duplicateUpdateDecision } from "./decisions.ts";
+import { nid } from "./repo.server.ts";
 
 export async function receiveTelegramWebhook(request: Request): Promise<Response> {
   const secret = process.env.TELEGRAM_WEBHOOK_SECRET?.trim() ?? "";
-  if (!secret || !process.env.TELEGRAM_BOT_TOKEN?.trim()) {
-    return Response.json({ ok: false, error: "Telegram webhook is not configured." }, { status: 503 });
+  const gate = decideWebhookGate({
+    tokenSet: Boolean(process.env.TELEGRAM_BOT_TOKEN?.trim()),
+    secret,
+    header: request.headers.get("x-telegram-bot-api-secret-token") ?? "",
+  });
+  if (gate.status === 503) {
+    return Response.json({ ok: false, error: gate.error }, { status: 503 });
   }
-  const header = request.headers.get("x-telegram-bot-api-secret-token") ?? "";
-  if (!safeEqual(header, secret)) {
+  if (gate.status === 401) {
     console.error(JSON.stringify({ level: "error", event: "telegram_webhook_rejected" }));
     return Response.json({ ok: false }, { status: 401 });
   }
@@ -23,7 +28,7 @@ export async function receiveTelegramWebhook(request: Request): Promise<Response
   if (!/^\d+$/.test(updateId)) return Response.json({ ok: false }, { status: 400 });
   const sql = await getSql();
   const existing = await sql<{ status: string }>`select status from telegram_updates where update_id = ${updateId}`;
-  if (existing[0]?.status === "ok") return Response.json({ ok: true, duplicate: true });
+  if (duplicateUpdateDecision(existing[0]?.status) === "duplicate") return Response.json({ ok: true, duplicate: true });
   try {
     await handleTelegramUpdate(update);
     await sql`

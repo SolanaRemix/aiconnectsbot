@@ -14,7 +14,7 @@ Auth is on: `.grok/app-env.json` does not set `VITE_AUTH_ENABLED` to `false`, an
 | `GROK_AUTH_CLIENT_ID` / `GROK_AUTH_CLIENT_SECRET` / `GROK_AUTH_ISSUER` | server | Google and X broker. Injected on deploy. Preview uses a baked client. |
 | `TELEGRAM_BOT_TOKEN` | server | Bot API. Absent = bot and Stars unavailable. |
 | `TELEGRAM_WEBHOOK_SECRET` | server | Webhook header. Required together with the token. |
-| `XAI_API_KEY` | server | Optional. Absent = AI unavailable, no fake text. |
+| `OPERATOR_BOOTSTRAP_SECRET` | server | One-time secret for the first owner. Absent = nobody can become owner. |
 
 `VITE_` names are visible to the browser. Never prefix a token or API key with `VITE_`.
 
@@ -24,7 +24,7 @@ Also set in Admin after the first owner claim, not as env: legal name, support e
 
 1. Deploy with the database flag so Postgres exists.
 2. Confirm `GET /api/v1/ready` returns `ok: true`.
-3. Sign in. Open `/admin` and claim owner. That works once, only if no owner row exists.
+3. Sign in. Open `/admin` and enter `OPERATOR_BOOTSTRAP_SECRET`. That works once, only while no owner exists, and only if the secret matches. There is no first-visitor claim.
 4. Save business details.
 5. Create the bot and set the webhook (`docs/TELEGRAM_SETUP.md`).
 6. Run a Stars test payment in Telegram's test mode before enabling a live bot. This repo cannot do that step for you.

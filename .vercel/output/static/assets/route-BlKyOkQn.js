@@ -1,1 +1,0 @@
-import{n as e}from"./chrome-J54au2vK.js";var t=e;export{t as component};

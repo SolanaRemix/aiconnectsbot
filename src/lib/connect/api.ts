@@ -3,6 +3,7 @@ import { authMiddleware } from "@/lib/auth/middleware";
 import type { ProfileInput, PublicPlan, Result } from "./domain";
 import { can } from "./domain";
 import { EXPECTED_BOT_USERNAME, telegramReadiness } from "./telegram-bot";
+import { integrationBoard } from "./integrations";
 
 function fail(error: unknown): Result<never> {
   const message = error instanceof Error ? error.message : "Something went wrong. Try again.";
@@ -325,27 +326,41 @@ export const startStarsCheckout = createServerFn({ method: "POST" })
 
 export const claimAdmin = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
-  .handler(async ({ context }) => {
+  .validator((input: { secret?: string }) => ({ secret: String(input?.secret ?? "").slice(0, 200) }))
+  .handler(async ({ context, data }) => {
     const { claimOwner } = await import("./repo.server.ts");
-    return wrap(() => claimOwner(context.userId));
+    return wrap(() => claimOwner(context.userId, data.secret));
   });
 
 export const loadAdmin = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
   .handler(async ({ context }) =>
     wrap(async () => {
-      const { getSnapshot, adminOverview, getPublicSite } = await import("./repo.server.ts");
+      const { getSnapshot, adminOverview, getPublicSite, telegramWebhookVerified } = await import("./repo.server.ts");
       const snapshot = await getSnapshot(context.userId);
       if (!snapshot.adminRole && !snapshot.canClaimOwner) throw new Error("You do not have admin access.");
       const site = await getPublicSite();
+      const token = Boolean(process.env.TELEGRAM_BOT_TOKEN?.trim());
+      const secret = Boolean(process.env.TELEGRAM_WEBHOOK_SECRET?.trim());
       return {
         role: snapshot.adminRole,
         canClaim: snapshot.canClaimOwner,
+        bootstrapConfigured: Boolean(process.env.OPERATOR_BOOTSTRAP_SECRET?.trim()),
         expectedBot: EXPECTED_BOT_USERNAME,
         telegram: telegramReadiness({
-          token: Boolean(process.env.TELEGRAM_BOT_TOKEN?.trim()),
-          secret: Boolean(process.env.TELEGRAM_WEBHOOK_SECRET?.trim()),
+          token,
+          secret,
           publicAppUrl: site.publicAppUrl,
+        }),
+        integrations: integrationBoard({
+          telegramToken: token,
+          telegramSecret: secret,
+          publicHttps: /^https:\/\//i.test(site.publicAppUrl),
+          telegramWebhookVerified: await telegramWebhookVerified(),
+          xaiKey: Boolean(process.env.XAI_API_KEY?.trim()),
+          emailProvider: Boolean(process.env.RESEND_API_KEY?.trim() || process.env.SMTP_HOST?.trim() || process.env.EMAIL_PROVIDER?.trim()),
+          objectStorage: Boolean(process.env.S3_BUCKET?.trim() && (process.env.S3_SECRET_ACCESS_KEY?.trim() || process.env.AWS_SECRET_ACCESS_KEY?.trim())),
+          ageProvider: Boolean(process.env.AGE_ASSURANCE_PROVIDER?.trim()),
         }),
         overview: snapshot.adminRole && can(snapshot.adminRole, "view_metrics") ? await adminOverview(context.userId) : null,
       };
@@ -432,5 +447,59 @@ export const runAdminAction = createServerFn({ method: "POST" })
         return { done: true, url };
       }
       throw new Error("Unknown admin action.");
+    }),
+  );
+
+export const recordPageView = createServerFn({ method: "POST" })
+  .validator((input: { path?: string }) => ({ path: String(input?.path ?? "").slice(0, 80) }))
+  .handler(async ({ data }) => {
+    const { recordPageView: record } = await import("./growth.server.ts");
+    await record(data.path);
+    return { ok: true as const };
+  });
+
+export const loadGrowth = createServerFn({ method: "GET" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => {
+    const { growthSnapshot } = await import("./growth.server.ts");
+    return wrap(() => growthSnapshot(context.userId));
+  });
+
+export const runGrowthAction = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: Record<string, unknown>) => input ?? {})
+  .handler(async ({ context, data }) =>
+    wrap(async () => {
+      const growth = await import("./growth.server.ts");
+      const kind = String(data.kind ?? "");
+      if (kind === "generate") {
+        const draft = await growth.generateDraft(context.userId, String(data.contentKind ?? ""), String(data.brief ?? ""), String(data.locale ?? "en"));
+        return { done: true, draft };
+      }
+      if (kind === "review") {
+        await growth.reviewDraft(context.userId, String(data.id ?? ""), data.status === "rejected" ? "rejected" : "approved");
+        return { done: true };
+      }
+      if (kind === "publish") {
+        const job = await growth.publishDraft(context.userId, String(data.id ?? ""));
+        return { done: true, job };
+      }
+      if (kind === "schedule") {
+        const job = await growth.scheduleDraft(context.userId, String(data.id ?? ""), String(data.when ?? ""));
+        return { done: true, job };
+      }
+      if (kind === "channel") {
+        const channel = await growth.saveChannel(context.userId, String(data.channel ?? ""));
+        return { done: true, channel };
+      }
+      if (kind === "automation") {
+        await growth.setAutomation(context.userId, data.enabled === true);
+        return { done: true };
+      }
+      if (kind === "due") {
+        const result = await growth.releaseDuePosts(context.userId);
+        return { done: true, result };
+      }
+      throw new Error("Unknown growth action.");
     }),
   );

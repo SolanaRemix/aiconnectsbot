@@ -1,5 +1,6 @@
 import { createTicket } from "./repo.server.ts";
 import { telegramApi } from "./telegram-api.server.ts";
+import { BOT_WELCOME } from "./brand.ts";
 
 async function telegramRequest(method: string, body: Record<string, unknown>) {
   const result = await telegramApi(method, body);
@@ -67,7 +68,7 @@ export async function handleTelegramUpdate(update: Record<string, unknown>): Pro
   const command = commandRaw.split("@")[0]?.toLowerCase() ?? "";
   const linked = fromId ? await findUserByTelegram(fromId) : null;
   const lines: Record<string, string> = {
-    "/start": "GODS CONNECT AI helps adults find dating, friendship, and language exchange. Open the app to create your profile. Practice cards are labeled and are not real members.",
+    "/start": BOT_WELCOME,
     "/help": "Commands: /app /profile /discover /matches /likes /settings /premium /referral /privacy /terms /support /report /paysupport /deleteaccount",
     "/app": appUrl ? `Open the app: ${appUrl}/app` : "Open GODS CONNECT from the website once the operator sets the public URL.",
     "/profile": "Profiles are edited in the app. A date of birth is stored privately and never shown in full.",
@@ -107,6 +108,16 @@ export async function handleTelegramUpdate(update: Record<string, unknown>): Pro
     await telegramRequest("sendMessage", {
       chat_id: chatId,
       text: linkedResult.ok ? "Telegram is linked to your GODS CONNECT account." : linkedResult.error,
+    });
+    return;
+  }
+  if (command === "/referral" && linked) {
+    const { referralStats } = await import("./repo.server.ts");
+    const stats = await referralStats(linked);
+    const deep = `https://t.me/AiConnectsBot?start=ref_${stats.code}`;
+    await telegramRequest("sendMessage", {
+      chat_id: chatId,
+      text: `Your link: ${deep}\nClicks are counted. A reward, if the operator set one, is added only after the invited adult publishes an approved profile. You cannot refer yourself.`,
     });
     return;
   }

@@ -11,7 +11,7 @@ This is a working product structure. It is **not production-ready**. Legal copy 
 - Onboard, publish a profile, browse eligible people, like or pass, match only when both people like, and message matches.
 - Block, report, pause discovery, hide a profile, and delete an account.
 - Premium, VIP, a 24-hour boost, and an extra-likes pack. Prices live in the database. Stars checkout stays closed until the bot is configured.
-- Referrals, support tickets, and an admin desk. The first signed-in person can claim owner if no owner exists.
+- Referrals, support tickets, and an admin desk. Owner access requires `OPERATOR_BOOTSTRAP_SECRET` in the host secret store. The first visitor cannot claim owner.
 
 ## Status words
 

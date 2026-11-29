@@ -4,8 +4,12 @@ import { toast } from "sonner";
 import { openSupport } from "@/lib/connect/api";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { SiteFrame, btnClass } from "@/components/connect/chrome";
+import { pageHead } from "@/lib/connect/seo";
 
-export const Route = createFileRoute("/contact")({ component: Contact });
+export const Route = createFileRoute("/contact")({
+  head: () => pageHead("/contact"),
+  component: Contact,
+});
 
 function Contact() {
   const { user, isPending } = useCurrentUserState();

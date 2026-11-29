@@ -3,10 +3,11 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { getSite } from "@/lib/connect/api";
 import { formatMoney, type PublicSite } from "@/lib/connect/domain";
 import { SiteFrame, btnClass } from "@/components/connect/chrome";
+import { pageHead } from "@/lib/connect/seo";
 
 export const Route = createFileRoute("/membership")({
   component: Membership,
-  head: () => ({ meta: [{ title: "Membership — GODS CONNECT AI" }] }),
+  head: () => pageHead("/membership"),
 });
 
 function Membership() {

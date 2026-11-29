@@ -169,7 +169,8 @@ export type Action =
   | "view_audit"
   | "manage_roles"
   | "ai_settings"
-  | "view_referrals";
+  | "view_referrals"
+  | "manage_growth";
 
 const PERMISSIONS: Record<Role, readonly Action[]> = {
   owner: [
@@ -189,6 +190,7 @@ const PERMISSIONS: Record<Role, readonly Action[]> = {
     "manage_roles",
     "ai_settings",
     "view_referrals",
+    "manage_growth",
   ],
   super_admin: [
     "view_metrics",
@@ -207,6 +209,7 @@ const PERMISSIONS: Record<Role, readonly Action[]> = {
     "manage_roles",
     "ai_settings",
     "view_referrals",
+    "manage_growth",
   ],
   moderator: ["view_metrics", "view_users", "moderate", "suspend_user", "view_referrals"],
   support: ["view_users", "view_user_email", "view_support", "reply_support"],
@@ -570,6 +573,8 @@ export type AppSnapshot = {
   integrations: { telegram: boolean; ai: boolean };
   boostUntil: string | null;
   canClaimOwner: boolean;
+  emailVerified: boolean;
+  emailVerificationRequired: boolean;
 };
 
 export type ProfileInput = {

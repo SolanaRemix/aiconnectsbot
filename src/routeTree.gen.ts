@@ -12,21 +12,28 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AiIntroductionsRouteImport } from './routes/ai-introductions'
 import { Route as AppRouteRouteImport } from './routes/app/route'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as DeletionRouteImport } from './routes/deletion'
 import { Route as FaqRouteImport } from './routes/faq'
+import { Route as GlobalFriendshipsRouteImport } from './routes/global-friendships'
 import { Route as GuidelinesRouteImport } from './routes/guidelines'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as InternationalDatingRouteImport } from './routes/international-dating'
+import { Route as LanguageExchangeRouteImport } from './routes/language-exchange'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as MeetWorldwideRouteImport } from './routes/meet-worldwide'
 import { Route as MembershipRouteImport } from './routes/membership'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RefundsRouteImport } from './routes/refunds'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SafetyRouteImport } from './routes/safety'
+import { Route as SharedInterestsRouteImport } from './routes/shared-interests'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as AdminGrowthRouteImport } from './routes/admin.growth'
 import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as AppDeleteRouteImport } from './routes/app/delete'
 import { Route as AppDiscoverRouteImport } from './routes/app/discover'
@@ -48,6 +55,7 @@ import { Route as ApiV1ReadyRouteImport } from './routes/api/v1/ready'
 import { Route as AppMessagesIndexRouteImport } from './routes/app/messages/index'
 import { Route as AppMessagesConversationIdRouteImport } from './routes/app/messages/$conversationId'
 import { Route as AppPeopleUserIdRouteImport } from './routes/app/people/$userId'
+import { Route as ApiV1GrowthPublishDueRouteImport } from './routes/api/v1/growth/publish-due'
 import { Route as ApiV1TelegramWebhookRouteImport } from './routes/api/v1/telegram/webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -63,6 +71,11 @@ const AboutRoute = AboutRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AiIntroductionsRoute = AiIntroductionsRouteImport.update({
+  id: '/ai-introductions',
+  path: '/ai-introductions',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppRouteRoute = AppRouteRouteImport.update({
@@ -90,6 +103,11 @@ const FaqRoute = FaqRouteImport.update({
   path: '/faq',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GlobalFriendshipsRoute = GlobalFriendshipsRouteImport.update({
+  id: '/global-friendships',
+  path: '/global-friendships',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GuidelinesRoute = GuidelinesRouteImport.update({
   id: '/guidelines',
   path: '/guidelines',
@@ -100,9 +118,24 @@ const HowItWorksRoute = HowItWorksRouteImport.update({
   path: '/how-it-works',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InternationalDatingRoute = InternationalDatingRouteImport.update({
+  id: '/international-dating',
+  path: '/international-dating',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LanguageExchangeRoute = LanguageExchangeRouteImport.update({
+  id: '/language-exchange',
+  path: '/language-exchange',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MeetWorldwideRoute = MeetWorldwideRouteImport.update({
+  id: '/meet-worldwide',
+  path: '/meet-worldwide',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MembershipRoute = MembershipRouteImport.update({
@@ -130,6 +163,11 @@ const SafetyRoute = SafetyRouteImport.update({
   path: '/safety',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SharedInterestsRoute = SharedInterestsRouteImport.update({
+  id: '/shared-interests',
+  path: '/shared-interests',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
@@ -139,6 +177,11 @@ const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AdminGrowthRoute = AdminGrowthRouteImport.update({
+  id: '/growth',
+  path: '/growth',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
@@ -246,6 +289,11 @@ const AppPeopleUserIdRoute = AppPeopleUserIdRouteImport.update({
   path: '/people/$userId',
   getParentRoute: () => AppRouteRoute,
 } as any)
+const ApiV1GrowthPublishDueRoute = ApiV1GrowthPublishDueRouteImport.update({
+  id: '/api/v1/growth/publish-due',
+  path: '/api/v1/growth/publish-due',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiV1TelegramWebhookRoute = ApiV1TelegramWebhookRouteImport.update({
   id: '/api/v1/telegram/webhook',
   path: '/api/v1/telegram/webhook',
@@ -256,21 +304,28 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app': typeof AppRouteRouteWithChildren
   '/about': typeof AboutRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/ai-introductions': typeof AiIntroductionsRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
   '/deletion': typeof DeletionRoute
   '/faq': typeof FaqRoute
+  '/global-friendships': typeof GlobalFriendshipsRoute
   '/guidelines': typeof GuidelinesRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/international-dating': typeof InternationalDatingRoute
+  '/language-exchange': typeof LanguageExchangeRoute
   '/login': typeof LoginRoute
+  '/meet-worldwide': typeof MeetWorldwideRoute
   '/membership': typeof MembershipRoute
   '/privacy': typeof PrivacyRoute
   '/refunds': typeof RefundsRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/safety': typeof SafetyRoute
+  '/shared-interests': typeof SharedInterestsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/admin/growth': typeof AdminGrowthRoute
   '/app/delete': typeof AppDeleteRoute
   '/app/discover': typeof AppDiscoverRoute
   '/app/likes': typeof AppLikesRoute
@@ -292,26 +347,34 @@ export interface FileRoutesByFullPath {
   '/app/messages/$conversationId': typeof AppMessagesConversationIdRoute
   '/app/people/$userId': typeof AppPeopleUserIdRoute
   '/app/messages/': typeof AppMessagesIndexRoute
+  '/api/v1/growth/publish-due': typeof ApiV1GrowthPublishDueRoute
   '/api/v1/telegram/webhook': typeof ApiV1TelegramWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/ai-introductions': typeof AiIntroductionsRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
   '/deletion': typeof DeletionRoute
   '/faq': typeof FaqRoute
+  '/global-friendships': typeof GlobalFriendshipsRoute
   '/guidelines': typeof GuidelinesRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/international-dating': typeof InternationalDatingRoute
+  '/language-exchange': typeof LanguageExchangeRoute
   '/login': typeof LoginRoute
+  '/meet-worldwide': typeof MeetWorldwideRoute
   '/membership': typeof MembershipRoute
   '/privacy': typeof PrivacyRoute
   '/refunds': typeof RefundsRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/safety': typeof SafetyRoute
+  '/shared-interests': typeof SharedInterestsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/admin/growth': typeof AdminGrowthRoute
   '/app/delete': typeof AppDeleteRoute
   '/app/discover': typeof AppDiscoverRoute
   '/app/likes': typeof AppLikesRoute
@@ -333,6 +396,7 @@ export interface FileRoutesByTo {
   '/app/messages/$conversationId': typeof AppMessagesConversationIdRoute
   '/app/people/$userId': typeof AppPeopleUserIdRoute
   '/app/messages': typeof AppMessagesIndexRoute
+  '/api/v1/growth/publish-due': typeof ApiV1GrowthPublishDueRoute
   '/api/v1/telegram/webhook': typeof ApiV1TelegramWebhookRoute
 }
 export interface FileRoutesById {
@@ -340,21 +404,28 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/app': typeof AppRouteRouteWithChildren
   '/about': typeof AboutRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
+  '/ai-introductions': typeof AiIntroductionsRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
   '/deletion': typeof DeletionRoute
   '/faq': typeof FaqRoute
+  '/global-friendships': typeof GlobalFriendshipsRoute
   '/guidelines': typeof GuidelinesRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/international-dating': typeof InternationalDatingRoute
+  '/language-exchange': typeof LanguageExchangeRoute
   '/login': typeof LoginRoute
+  '/meet-worldwide': typeof MeetWorldwideRoute
   '/membership': typeof MembershipRoute
   '/privacy': typeof PrivacyRoute
   '/refunds': typeof RefundsRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/safety': typeof SafetyRoute
+  '/shared-interests': typeof SharedInterestsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/admin/growth': typeof AdminGrowthRoute
   '/app/delete': typeof AppDeleteRoute
   '/app/discover': typeof AppDiscoverRoute
   '/app/likes': typeof AppLikesRoute
@@ -376,6 +447,7 @@ export interface FileRoutesById {
   '/app/messages/$conversationId': typeof AppMessagesConversationIdRoute
   '/app/people/$userId': typeof AppPeopleUserIdRoute
   '/app/messages/': typeof AppMessagesIndexRoute
+  '/api/v1/growth/publish-due': typeof ApiV1GrowthPublishDueRoute
   '/api/v1/telegram/webhook': typeof ApiV1TelegramWebhookRoute
 }
 export interface FileRouteTypes {
@@ -385,20 +457,27 @@ export interface FileRouteTypes {
     | '/app'
     | '/about'
     | '/admin'
+    | '/ai-introductions'
     | '/contact'
     | '/cookies'
     | '/deletion'
     | '/faq'
+    | '/global-friendships'
     | '/guidelines'
     | '/how-it-works'
+    | '/international-dating'
+    | '/language-exchange'
     | '/login'
+    | '/meet-worldwide'
     | '/membership'
     | '/privacy'
     | '/refunds'
     | '/robots.txt'
     | '/safety'
+    | '/shared-interests'
     | '/sitemap.xml'
     | '/terms'
+    | '/admin/growth'
     | '/app/delete'
     | '/app/discover'
     | '/app/likes'
@@ -420,26 +499,34 @@ export interface FileRouteTypes {
     | '/app/messages/$conversationId'
     | '/app/people/$userId'
     | '/app/messages/'
+    | '/api/v1/growth/publish-due'
     | '/api/v1/telegram/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
     | '/admin'
+    | '/ai-introductions'
     | '/contact'
     | '/cookies'
     | '/deletion'
     | '/faq'
+    | '/global-friendships'
     | '/guidelines'
     | '/how-it-works'
+    | '/international-dating'
+    | '/language-exchange'
     | '/login'
+    | '/meet-worldwide'
     | '/membership'
     | '/privacy'
     | '/refunds'
     | '/robots.txt'
     | '/safety'
+    | '/shared-interests'
     | '/sitemap.xml'
     | '/terms'
+    | '/admin/growth'
     | '/app/delete'
     | '/app/discover'
     | '/app/likes'
@@ -461,6 +548,7 @@ export interface FileRouteTypes {
     | '/app/messages/$conversationId'
     | '/app/people/$userId'
     | '/app/messages'
+    | '/api/v1/growth/publish-due'
     | '/api/v1/telegram/webhook'
   id:
     | '__root__'
@@ -468,20 +556,27 @@ export interface FileRouteTypes {
     | '/app'
     | '/about'
     | '/admin'
+    | '/ai-introductions'
     | '/contact'
     | '/cookies'
     | '/deletion'
     | '/faq'
+    | '/global-friendships'
     | '/guidelines'
     | '/how-it-works'
+    | '/international-dating'
+    | '/language-exchange'
     | '/login'
+    | '/meet-worldwide'
     | '/membership'
     | '/privacy'
     | '/refunds'
     | '/robots.txt'
     | '/safety'
+    | '/shared-interests'
     | '/sitemap.xml'
     | '/terms'
+    | '/admin/growth'
     | '/app/delete'
     | '/app/discover'
     | '/app/likes'
@@ -503,6 +598,7 @@ export interface FileRouteTypes {
     | '/app/messages/$conversationId'
     | '/app/people/$userId'
     | '/app/messages/'
+    | '/api/v1/growth/publish-due'
     | '/api/v1/telegram/webhook'
   fileRoutesById: FileRoutesById
 }
@@ -510,25 +606,32 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRouteRoute: typeof AppRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
-  AdminRoute: typeof AdminRoute
+  AdminRoute: typeof AdminRouteWithChildren
+  AiIntroductionsRoute: typeof AiIntroductionsRoute
   ContactRoute: typeof ContactRoute
   CookiesRoute: typeof CookiesRoute
   DeletionRoute: typeof DeletionRoute
   FaqRoute: typeof FaqRoute
+  GlobalFriendshipsRoute: typeof GlobalFriendshipsRoute
   GuidelinesRoute: typeof GuidelinesRoute
   HowItWorksRoute: typeof HowItWorksRoute
+  InternationalDatingRoute: typeof InternationalDatingRoute
+  LanguageExchangeRoute: typeof LanguageExchangeRoute
   LoginRoute: typeof LoginRoute
+  MeetWorldwideRoute: typeof MeetWorldwideRoute
   MembershipRoute: typeof MembershipRoute
   PrivacyRoute: typeof PrivacyRoute
   RefundsRoute: typeof RefundsRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SafetyRoute: typeof SafetyRoute
+  SharedInterestsRoute: typeof SharedInterestsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   RCodeRoute: typeof RCodeRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiV1HealthRoute: typeof ApiV1HealthRoute
   ApiV1ReadyRoute: typeof ApiV1ReadyRoute
+  ApiV1GrowthPublishDueRoute: typeof ApiV1GrowthPublishDueRoute
   ApiV1TelegramWebhookRoute: typeof ApiV1TelegramWebhookRoute
 }
 
@@ -553,6 +656,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ai-introductions': {
+      id: '/ai-introductions'
+      path: '/ai-introductions'
+      fullPath: '/ai-introductions'
+      preLoaderRoute: typeof AiIntroductionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app': {
@@ -590,6 +700,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FaqRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/global-friendships': {
+      id: '/global-friendships'
+      path: '/global-friendships'
+      fullPath: '/global-friendships'
+      preLoaderRoute: typeof GlobalFriendshipsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/guidelines': {
       id: '/guidelines'
       path: '/guidelines'
@@ -604,11 +721,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HowItWorksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/international-dating': {
+      id: '/international-dating'
+      path: '/international-dating'
+      fullPath: '/international-dating'
+      preLoaderRoute: typeof InternationalDatingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/language-exchange': {
+      id: '/language-exchange'
+      path: '/language-exchange'
+      fullPath: '/language-exchange'
+      preLoaderRoute: typeof LanguageExchangeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/meet-worldwide': {
+      id: '/meet-worldwide'
+      path: '/meet-worldwide'
+      fullPath: '/meet-worldwide'
+      preLoaderRoute: typeof MeetWorldwideRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/membership': {
@@ -646,6 +784,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SafetyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/shared-interests': {
+      id: '/shared-interests'
+      path: '/shared-interests'
+      fullPath: '/shared-interests'
+      preLoaderRoute: typeof SharedInterestsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sitemap.xml': {
       id: '/sitemap.xml'
       path: '/sitemap.xml'
@@ -659,6 +804,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/admin/growth': {
+      id: '/admin/growth'
+      path: '/growth'
+      fullPath: '/admin/growth'
+      preLoaderRoute: typeof AdminGrowthRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/app/': {
       id: '/app/'
@@ -807,6 +959,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPeopleUserIdRouteImport
       parentRoute: typeof AppRouteRoute
     }
+    '/api/v1/growth/publish-due': {
+      id: '/api/v1/growth/publish-due'
+      path: '/api/v1/growth/publish-due'
+      fullPath: '/api/v1/growth/publish-due'
+      preLoaderRoute: typeof ApiV1GrowthPublishDueRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/v1/telegram/webhook': {
       id: '/api/v1/telegram/webhook'
       path: '/api/v1/telegram/webhook'
@@ -861,29 +1020,46 @@ const AppRouteRouteWithChildren = AppRouteRoute._addFileChildren(
   AppRouteRouteChildren,
 )
 
+interface AdminRouteChildren {
+  AdminGrowthRoute: typeof AdminGrowthRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminGrowthRoute: AdminGrowthRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRouteRoute: AppRouteRouteWithChildren,
   AboutRoute: AboutRoute,
-  AdminRoute: AdminRoute,
+  AdminRoute: AdminRouteWithChildren,
+  AiIntroductionsRoute: AiIntroductionsRoute,
   ContactRoute: ContactRoute,
   CookiesRoute: CookiesRoute,
   DeletionRoute: DeletionRoute,
   FaqRoute: FaqRoute,
+  GlobalFriendshipsRoute: GlobalFriendshipsRoute,
   GuidelinesRoute: GuidelinesRoute,
   HowItWorksRoute: HowItWorksRoute,
+  InternationalDatingRoute: InternationalDatingRoute,
+  LanguageExchangeRoute: LanguageExchangeRoute,
   LoginRoute: LoginRoute,
+  MeetWorldwideRoute: MeetWorldwideRoute,
   MembershipRoute: MembershipRoute,
   PrivacyRoute: PrivacyRoute,
   RefundsRoute: RefundsRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SafetyRoute: SafetyRoute,
+  SharedInterestsRoute: SharedInterestsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   RCodeRoute: RCodeRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiV1HealthRoute: ApiV1HealthRoute,
   ApiV1ReadyRoute: ApiV1ReadyRoute,
+  ApiV1GrowthPublishDueRoute: ApiV1GrowthPublishDueRoute,
   ApiV1TelegramWebhookRoute: ApiV1TelegramWebhookRoute,
 }
 export const routeTree = rootRouteImport

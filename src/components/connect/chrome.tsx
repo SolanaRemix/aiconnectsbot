@@ -1,9 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
-import { Compass, Heart, House, MessageCircle, UserRound } from "lucide-react";
+import { Bell, Compass, Gem, Heart, House, MessageCircle, Settings, Sparkles, UserRound } from "lucide-react";
 import { RedirectToSignIn, UserButton } from "@/lib/auth/gates";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
-import { getApp } from "@/lib/connect/api";
+import { getApp, recordPageView } from "@/lib/connect/api";
 import type { AppSnapshot } from "@/lib/connect/domain";
 import { cn } from "@/lib/cn";
 
@@ -91,6 +91,7 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-3">
         <div>
           <p className="font-display text-base text-fg">GODS CONNECT AI</p>
+          <p className="mt-1 text-primary">Meet beyond boundaries.</p>
           <p className="mt-2">Adults discovering dating, friendship, and language exchange. Policies need legal review before a public launch.</p>
         </div>
         <div className="flex flex-col gap-2">
@@ -102,6 +103,10 @@ export function SiteFooter() {
           <Link to="/deletion">Account deletion</Link>
         </div>
         <div className="flex flex-col gap-2">
+          <Link to="/international-dating">International dating</Link>
+          <Link to="/global-friendships">Global friendships</Link>
+          <Link to="/language-exchange">Language exchange</Link>
+          <Link to="/ai-introductions">AI introductions</Link>
           <Link to="/about">About</Link>
           <Link to="/contact">Contact</Link>
           <Link to="/safety">Meeting safely</Link>
@@ -112,6 +117,10 @@ export function SiteFooter() {
 }
 
 export function SiteFrame({ children }: { children: ReactNode }) {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  useEffect(() => {
+    recordPageView({ data: { path: pathname } }).catch(() => undefined);
+  }, [pathname]);
   return (
     <div className="min-h-screen">
       <SiteHeader />
@@ -121,7 +130,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
   );
 }
 
-const NAV = [
+const PRIMARY = [
   { to: "/app", label: "Home", icon: House, exact: true },
   { to: "/app/discover", label: "Discover", icon: Compass, exact: false },
   { to: "/app/matches", label: "Matches", icon: Heart, exact: false },
@@ -129,47 +138,79 @@ const NAV = [
   { to: "/app/profile", label: "Profile", icon: UserRound, exact: false },
 ] as const;
 
+const MORE = [
+  { to: "/app/likes", label: "Likes", icon: Sparkles, exact: false },
+  { to: "/app/notifications", label: "Notifications", icon: Bell, exact: false },
+  { to: "/app/settings", label: "Settings", icon: Settings, exact: false },
+  { to: "/app/premium", label: "Membership", icon: Gem, exact: false },
+] as const;
+
+const DESKTOP = [...PRIMARY, ...MORE];
+
 export function AppFrame() {
   const { user, isPending } = useCurrentUserState();
   if (isPending) return <div className="min-h-screen bg-bg" />;
   if (!user) return <RedirectToSignIn />;
   return (
     <AppStateProvider>
-      <div className="min-h-screen md:grid md:grid-cols-[220px_1fr]">
-        <aside className="hidden border-r border-line md:flex md:flex-col md:gap-2 md:px-4 md:py-6">
-          <Link to="/" className="mb-6 font-display text-lg">GODS <span className="text-primary">CONNECT</span></Link>
-          {NAV.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              activeOptions={{ exact: item.exact }}
-              className="flex min-h-11 items-center gap-2 rounded-2xl px-3 text-muted"
-              activeProps={{ className: "flex min-h-11 items-center gap-2 rounded-2xl bg-surface px-3 text-primary" }}
-            >
-              <item.icon className="size-5" />
-              {item.label}
-            </Link>
-          ))}
-        </aside>
-        <div className="mx-auto w-full max-w-3xl px-4 pb-28 pt-4 md:pb-10">
-          <ProfileGate />
-        </div>
-        <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-bg/95 px-1 py-1 backdrop-blur md:hidden">
-          {NAV.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              activeOptions={{ exact: item.exact }}
-              className="flex min-h-12 flex-col items-center justify-center text-xs text-muted"
-              activeProps={{ className: "flex min-h-12 flex-col items-center justify-center text-xs text-primary" }}
-            >
-              <item.icon className="size-5" />
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-      </div>
+      <AppShell />
     </AppStateProvider>
+  );
+}
+
+function AppShell() {
+  const { snapshot } = useApp();
+  return (
+    <div className="min-h-screen md:grid md:grid-cols-[220px_1fr]">
+      <aside className="hidden border-r border-line md:flex md:flex-col md:gap-1 md:px-3 md:py-6">
+        <Link to="/" className="mb-4 px-3 font-display text-lg">GODS <span className="text-primary">CONNECT</span></Link>
+        {DESKTOP.map((item) => (
+          <Link
+            key={item.to}
+            to={item.to}
+            activeOptions={{ exact: item.exact }}
+            className="flex min-h-11 items-center gap-2 rounded-2xl px-3 text-sm text-muted"
+            activeProps={{ className: "flex min-h-11 items-center gap-2 rounded-2xl bg-surface px-3 text-sm text-primary" }}
+          >
+            <item.icon className="size-5" />
+            {item.label}
+            {item.to === "/app/notifications" && snapshot && snapshot.unreadNotifications > 0 ? <span className="ml-auto text-xs text-primary">{snapshot.unreadNotifications}</span> : null}
+            {item.to === "/app/messages" && snapshot && snapshot.unreadMessages > 0 ? <span className="ml-auto text-xs text-primary">{snapshot.unreadMessages}</span> : null}
+          </Link>
+        ))}
+      </aside>
+      <div className="mx-auto w-full max-w-3xl px-4 pb-36 pt-4 md:pb-10">
+        <ProfileGate />
+      </div>
+      <div className="fixed inset-x-0 bottom-16 z-20 flex gap-2 overflow-x-auto border-t border-line/70 bg-bg/95 px-3 py-2 backdrop-blur md:hidden">
+        {MORE.map((item) => (
+          <Link
+            key={item.to}
+            to={item.to}
+            activeOptions={{ exact: item.exact }}
+            className="inline-flex min-h-10 shrink-0 items-center gap-1 rounded-full border border-line px-3 text-xs text-muted"
+            activeProps={{ className: "inline-flex min-h-10 shrink-0 items-center gap-1 rounded-full border border-primary px-3 text-xs text-primary" }}
+          >
+            <item.icon className="size-4" />
+            {item.label}
+          </Link>
+        ))}
+      </div>
+      <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 border-t border-line bg-bg/95 px-1 py-1 backdrop-blur md:hidden">
+        {PRIMARY.map((item) => (
+          <Link
+            key={item.to}
+            to={item.to}
+            activeOptions={{ exact: item.exact }}
+            className="flex min-h-12 flex-col items-center justify-center text-xs text-muted"
+            activeProps={{ className: "flex min-h-12 flex-col items-center justify-center text-xs text-primary" }}
+          >
+            <item.icon className="size-5" />
+            {item.label}
+          </Link>
+        ))}
+      </nav>
+    </div>
   );
 }
 

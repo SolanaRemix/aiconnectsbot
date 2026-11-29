@@ -11,6 +11,13 @@ const FEATURES = new Set([
   "language_topics",
   "respectful_rewrite",
   "moderation_assist",
+  "growth_campaign",
+  "growth_caption",
+  "growth_article",
+  "growth_telegram",
+  "growth_brand",
+  "growth_translate",
+  "growth_hashtags",
 ]);
 
 function log(event: string, fields: Record<string, unknown>) {
@@ -23,6 +30,7 @@ export async function runAssist(input: {
   content: string;
   allowance: number | null;
   bypassAllowance?: boolean;
+  studio?: boolean;
 }): Promise<Result<{ text: string; cached: boolean; model: string }>> {
   await ensureFoundation();
   if (!FEATURES.has(input.feature)) return { ok: false, error: "That AI feature does not exist." };
@@ -71,20 +79,30 @@ export async function runAssist(input: {
   `;
   if (cached[0]?.result) return { ok: true, data: { text: cached[0].result, cached: true, model } };
 
-  const system = [
-    "You help adults on GODS CONNECT, a social discovery product.",
-    "Never pretend a message was sent.",
-    "Never claim to be the human user.",
-    "Never guarantee compatibility or a relationship.",
-    "Do not infer race, religion, health, politics, or other sensitive traits.",
-    "Use only the details provided.",
-    "Keep the reply under 120 words.",
-    "This text is a draft the user must approve before it is published.",
-  ].join(" ");
+  const system = input.studio
+    ? [
+        "You draft marketing copy for the operator of GODS CONNECT AI, an adults-only social discovery product.",
+        "This is a draft. A person must approve it before it is published.",
+        "Do not invent testimonials, member counts, revenue, or search rankings.",
+        "Do not promise a match, a relationship, or that anyone has been identity-checked.",
+        "Do not suggest spam or unsolicited direct messages.",
+        "Write in the requested locale when one is given. Otherwise write in English.",
+        "If the kind is hashtags, return only hashtags separated by spaces.",
+      ].join(" ")
+    : [
+        "You help adults on GODS CONNECT, a social discovery product.",
+        "Never pretend a message was sent.",
+        "Never claim to be the human user.",
+        "Never guarantee compatibility or a relationship.",
+        "Do not infer race, religion, health, politics, or other sensitive traits.",
+        "Use only the details provided.",
+        "Keep the reply under 120 words.",
+        "This text is a draft the user must approve before it is published.",
+      ].join(" ");
 
   const body = {
     model,
-    max_tokens: 320,
+    max_tokens: input.studio ? 700 : 320,
     temperature: 0.4,
     messages: [
       { role: "system", content: system },

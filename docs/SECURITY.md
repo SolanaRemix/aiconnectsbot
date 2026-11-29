@@ -6,7 +6,7 @@
 - Email verification is not connected. A password account can exist without a verified inbox. Treat that as BLOCKED for a public launch.
 - Server functions that touch a person use `authMiddleware`. The user id comes from the session, not from the client body.
 - Telegram `initData` is HMAC-SHA256 with the WebAppData secret, `auth_date` must be within 15 minutes, and the hash is stored so it cannot link twice. Comparison of the webhook secret uses a timing-safe equal.
-- There is no hardcoded admin password. The first signed-in user may claim `owner` only while zero owners exist. Later roles are assigned by an owner or super admin and written to `audit_logs`.
+- There is no hardcoded admin password. The first owner is created only when `OPERATOR_BOOTSTRAP_SECRET` matches a timing-safe compare and no owner exists. The secret is not stored in the audit log. Later roles are assigned by an owner or super admin and written to `audit_logs`.
 
 ## Authorization
 

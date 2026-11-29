@@ -1,5 +1,10 @@
+import { botIdentity } from "./brand.ts";
+
 /** Public identity of the existing bot. Not a credential. */
 export const EXPECTED_BOT_USERNAME = "AiConnectsBot";
+
+/** Live site already serving this product. Used only when the operator has not saved a URL. */
+export const EXPECTED_PUBLIC_URL = "https://aiconnect.grok.me";
 
 export const BOT_COMMANDS = [
   { command: "start", description: "Start GODS CONNECT" },
@@ -22,13 +27,9 @@ export const BOT_COMMANDS = [
 
 export const REQUIRED_COMMANDS = BOT_COMMANDS.map((item) => `/${item.command}`);
 
-const BOT_DESCRIPTION =
-  "GODS CONNECT AI helps adults find dating, friendship, and language exchange. Open the Mini App to use your real profile. Practice cards are labeled and are not members.";
-
-const BOT_SHORT_DESCRIPTION = "Adult social discovery. Matches only when both people like each other.";
-
 export function botProfileCopy() {
-  return { description: BOT_DESCRIPTION, shortDescription: BOT_SHORT_DESCRIPTION };
+  const copy = botIdentity();
+  return { name: copy.name, description: copy.description, shortDescription: copy.shortDescription, menuLabel: copy.menuLabel };
 }
 
 export function isExpectedBot(username: string | null | undefined): boolean {
