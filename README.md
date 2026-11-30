@@ -1,45 +1,84 @@
 # GODS CONNECT AI
 
-International social discovery for adults: dating, friendship, and language exchange. One application serves the public website, the signed-in app (including the Telegram Mini App shell), and the Telegram bot webhook.
+**International social discovery for adults (18+)** — dating, friendship, and language exchange.
 
-This is a working product structure. It is **not production-ready**. Legal copy is a draft. Telegram Stars, xAI, email verification, age assurance, and object storage are not connected until the operator supplies them. Practice discovery cards are labeled examples, not members.
+One TanStack Start / Nitro application serves:
+- Public website
+- Signed-in member app (`/app`, including Telegram Mini App shell)
+- Telegram bot webhook (`@AiConnectsBot`)
 
-## What you can do
+**Status**: Working product structure. **Not production-ready.**  
+Legal copy is draft. Telegram Stars, email verification, age assurance, and object storage require operator configuration. Practice discovery cards are labeled examples.
 
-- Public site: home, how it works, safety, about, membership, FAQ, contact, and the legal drafts.
-- Sign in with Google, X, or email and password. Telegram does not create a website session by itself.
-- Onboard, publish a profile, browse eligible people, like or pass, match only when both people like, and message matches.
-- Block, report, pause discovery, hide a profile, and delete an account.
-- Premium, VIP, a 24-hour boost, and an extra-likes pack. Prices live in the database. Stars checkout stays closed until the bot is configured.
-- Referrals, support tickets, and an admin desk. Owner access requires `OPERATOR_BOOTSTRAP_SECRET` in the host secret store. The first visitor cannot claim owner.
+Live demo (preview): [https://aiconnect.grok.me](https://aiconnect.grok.me)
 
-## Status words
+---
 
-| Area | Status |
-| --- | --- |
-| Website, app UI, profiles, discovery, matching, messaging, blocks, reports | IMPLEMENTED |
-| Sign-in (Google, X, email/password) | IMPLEMENTED. Live provider credentials are injected on deploy, not stored here. |
-| Telegram webhook, commands, Stars invoice flow | IMPLEMENTED for the existing bot @AiConnectsBot. API connection is BLOCKED until `TELEGRAM_BOT_TOKEN` and `TELEGRAM_WEBHOOK_SECRET` are in the host secret store and an owner registers the webhook. |
-| xAI drafts | IMPLEMENTED. INTEGRATED only when `XAI_API_KEY` is present. Drafts are not sent automatically. |
-| Payments | IMPLEMENTED. TESTED only as unit rules. A real Stars charge has not been VERIFIED. |
-| Production launch | NOT production-ready. See `docs/PRODUCTION_ACCEPTANCE.md`. |
+## Table of Contents
 
-## Operator setup
+- [Features](#features)
+- [Architecture Overview](#architecture-overview)
+- [Prerequisites](#prerequisites)
+- [Step-by-Step Setup & Configuration](#step-by-step-setup--configuration)
+- [Telegram Bot Setup & Commands](#telegram-bot-setup--commands)
+- [Environment Variables](#environment-variables)
+- [Database & Migrations](#database--migrations)
+- [Payments (Telegram Stars)](#payments-telegram-stars)
+- [AI Features (xAI)](#ai-features-xai)
+- [Admin & Operator Workflow](#admin--operator-workflow)
+- [Security](#security)
+- [Deployment (Vercel)](#deployment-vercel)
+- [Production Acceptance & Launch Blockers](#production-acceptance--launch-blockers)
+- [Development](#development)
+- [Support & Legal](#support--legal)
 
-Environment variables are injected by the host. Do not commit a dotenv file. The list and the remaining owner steps are in `docs/DEPLOYMENT.md`.
+---
 
-Legal entity name, support email, address, bot username, and public URL start blank. An owner sets them in Admin → Business. Until then the site says they are unpublished.
+## Features
 
-## Docs
+- Public site: home, how it works, safety, membership, FAQ, legal drafts
+- Sign-in: Google, X (Twitter), or email + password (Better Auth)
+- Profiles, discovery (mutual yes only), matching, messaging
+- Block, report, pause discovery, hide profile, account deletion
+- Premium / VIP / 24h boost / extra-likes pack (prices in DB)
+- Referrals, support tickets, full admin desk
+- Telegram Mini App + bot commands + Stars checkout (when configured)
+- Optional xAI drafts (improve intro, conversation starters, etc.)
 
-- `docs/ARCHITECTURE.md`
-- `docs/DATABASE.md`
-- `docs/TELEGRAM_SETUP.md`
-- `docs/PAYMENTS.md`
-- `docs/AI_PROVIDERS.md`
-- `docs/SECURITY.md`
-- `docs/PRIVACY.md`
-- `docs/DEPLOYMENT.md`
-- `docs/TESTING.md`
-- `docs/PRODUCTION_ACCEPTANCE.md`
-- `docs/COST_MODEL.md`
+---
+
+## Architecture Overview
+
+- **One app**, one PostgreSQL database, one entitlement + moderation model
+- Surfaces:
+  - Public routes (`/`, `/how-it-works`, `/safety`, `/membership`, legal pages)
+  - Member app under `/app` (bottom nav: Home, Discover, Matches, Messages, Profile)
+  - Admin at `/admin`
+  - Bot: `POST /api/v1/telegram/webhook`
+  - Health: `GET /api/v1/health` + `GET /api/v1/ready`
+- Identity: Better Auth sessions (HTTP-only cookies). Telegram links via verified `initData` or one-time `/link` codes — does **not** mint a website session from Mini App alone.
+- Matching is deterministic (age, preferences, blocks, mutual like). No fake compatibility %.
+- Payments: Telegram Stars only. Entitlements written exclusively from verified `successful_payment`.
+
+See `docs/ARCHITECTURE.md` for full details.
+
+---
+
+## Prerequisites
+
+- Node.js 20+
+- PostgreSQL (production) or the embedded PGLite (preview)
+- Vercel account (recommended host) or equivalent
+- Existing Telegram bot: **@AiConnectsBot** (do **not** create a new one)
+- Host secret store capable of injecting environment variables (never commit secrets)
+
+---
+
+## Step-by-Step Setup & Configuration
+
+### 1. Clone and install
+
+```bash
+git clone https://github.com/SolanaRemix/aiconnectsbot.git
+cd aiconnectsbot
+npm install
